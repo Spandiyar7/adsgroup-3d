@@ -1,26 +1,326 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   ADS Group — промышленная техническая дизайн-система
+   ============================================================ */
+
+@theme {
+  /* Базовые тёмные поверхности */
+  --color-ink: #060a10;
+  --color-graphite: #101820;
+  --color-navy: #07111f;
+  --color-panel: #0d1822;
+  --color-panel-2: #11202d;
+
+  /* Металл / текст */
+  --color-steel: #b8c2cc;
+  --color-silver: #e6edf3;
+
+  /* Акценты */
+  --color-blueprint: #0a66c2;
+  --color-cyan: #22d3ee;
+  --color-electric: #3b82f6;
+  --color-copper: #f97316;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans-app), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-mono-app), ui-monospace, "SFMono-Regular", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: dark;
+}
+
+* {
+  border-color: color-mix(in srgb, var(--color-steel) 12%, transparent);
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+html {
+  background-color: var(--color-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-ink);
+  color: var(--color-silver);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-cyan) 35%, transparent);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: #1c2c3a;
+  border-radius: 999px;
+  border: 2px solid var(--color-ink);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2a4256;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------- Smooth scroll (Lenis) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ============================================================
+   Слой утилит
+   ============================================================ */
+@layer components {
+  /* Контейнер контента */
+  .shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1440px;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .shell {
+      padding-inline: 3rem;
+    }
+  }
+
+  /* Технический "eyebrow"-лейбл над заголовками */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-steel);
+  }
+
+  /* Стеклянная панель */
+  .glass {
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-panel) 92%, transparent),
+      color-mix(in srgb, var(--color-navy) 88%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, var(--color-steel) 12%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Сетка-чертёж */
+  .blueprint {
+    background-image: linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-steel) 7%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-steel) 7%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 64px 64px;
+  }
+  .blueprint-fine {
+    background-image: linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-steel) 5%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-steel) 5%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 22px 22px;
+  }
+
+  /* Лёгкое зерно для премиальной фактуры */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Свечение акцента */
+  .glow-cyan {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-cyan) 25%, transparent),
+      0 0 40px -12px color-mix(in srgb, var(--color-cyan) 55%, transparent);
+  }
+
+  /* Технический бейдж */
+  .tech-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.32rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--color-steel) 16%, transparent);
+    background: color-mix(in srgb, var(--color-panel) 70%, transparent);
+    color: var(--color-steel);
+  }
+}
+
+/* ============================================================
+   Анимации
+   ============================================================ */
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+@keyframes scan-y {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(2000%);
+    opacity: 0;
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.anim-flow {
+  stroke-dasharray: 8 10;
+  animation: flow-dash 14s linear infinite;
+}
+.anim-marquee {
+  animation: marquee 38s linear infinite;
+}
+.anim-pulse-soft {
+  animation: pulse-soft 2.6s ease-in-out infinite;
+}
+.anim-spin-slow {
+  animation: spin-slow 28s linear infinite;
+}
+.anim-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+.shimmer-line {
+  animation: shimmer 5.5s ease-in-out infinite;
+}
+
+/* Появление контента — на чистом CSS, не зависит от гидратации JS. */
+@keyframes rise-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-up {
+  animation: rise-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* ============================================================
+   QA-режим / reduced-motion — заморозка анимаций
+   ============================================================ */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

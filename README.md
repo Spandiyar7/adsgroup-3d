@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ADS Group — инженерная сантехника · 3D/WebGL B2B website
 
-## Getting Started
+Премиальный промышленный сайт ТОО «ADS Group»: трубы PEX-a, фитинги,
+коллекторы и арматура ONE PLUS / IVANCI, поставка и монтаж инженерных сетей.
+Next.js 16 · React 19 · TypeScript · Tailwind v4 · React Three Fiber · GSAP ·
+Framer Motion · Lenis.
 
-First, run the development server:
+Главная страница построена вокруг **единой scroll-driven 3D-сцены**: один
+оптимизированный WebGL-canvas закреплён за контентом, а камера ведётся
+скроллом через 8 стадий (см. ниже).
+
+## Запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # продакшен-сборка
+npm run start    # запуск собранного приложения
+npm run lint     # ESLint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Если порт 3000 занят
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Порт можно задать явно — посторонние процессы не трогаем:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev -- -p 3001
+```
 
-## Learn More
+(или `-p 3002` и т.д.)
 
-To learn more about Next.js, take a look at the following resources:
+## Где что менять
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Что | Файл |
+|---|---|
+| Контакты, телефоны, адрес, e-mail | `src/config/site.ts` |
+| Номер WhatsApp | `src/config/site.ts` → `whatsapp` |
+| Категории каталога (15 шт.) | `src/data/catalog.ts` |
+| Объекты / проекты | `src/data/projects.ts` |
+| Технические документы | `src/data/documents.ts` |
+| Показатели (счётчики) | `src/data/stats.ts` |
+| Навигация | `src/data/navigation.ts` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Все контакты берутся **только** из `src/config/site.ts` — не дублируйте
+телефоны в компонентах.
 
-## Deploy on Vercel
+## Где размещать реальные ассеты
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Ассет | Папка | Инструкция |
+|---|---|---|
+| Фото продукции | `public/products/` | `public/products/README.md` |
+| Фото объектов | `public/projects/` | `public/projects/README.md` |
+| PDF-документы | `public/docs/` | `public/docs/README.md` |
+| GLB-модели | `public/models/` | `public/models/README.md` |
+| Сертификаты | `public/certificates/` | `public/certificates/README.md` |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Пока файла нет — показывается премиальный технический плейсхолдер
+(CAD-схема), а не «битая картинка». Имена файлов перечислены в README
+соответствующей папки; при совпадении имени фото подхватывается автоматически.
+
+PDF-документы помечены как заглушки (`available: false`). Реальные файлы —
+в `public/docs/`, затем в `src/data/documents.ts` укажите `file` и
+`available: true`.
+
+## Глобальная 3D-сцена (стадии скролла)
+
+`GlobalIndustrialScene` → `GlobalSceneCanvas` → `IndustrialScrollWorld` —
+один canvas, камера ведётся `IndustrialCameraRig` по прогрессу скролла:
+
+1. Герой — сборка инженерной системы
+2. Показатели — приближение к узлу
+3. Каталог — облёт сборки (шоурум)
+4. Инженерные сети — вид сверху на сеть труб
+5. Технология — срез трубы PEX-a со слоями
+6. Объекты — отъезд камеры, силуэты зданий
+7. Документация — обзорный план
+8. Контакты — спокойный финальный кадр
+
+## QA-режим
+
+- `/` — обычный режим
+- `/?qa=1` — заморозка анимаций и 3D-сцены
+- `/?motion=off` — отключить анимации интерфейса
+- `/?scene=freeze` — остановить 3D-сцену
+- `/visual-qa` — страница превью компонентов
+
+Подробно — в `README_VISUAL_QA.md`.
+
+## Деплой на Vercel
+
+1. Запушьте репозиторий на GitHub.
+2. На vercel.com → New Project → импортируйте репозиторий.
+3. Framework Next.js определится автоматически; настройки по умолчанию.
+4. Deploy. Переменные окружения не требуются.
+
+## Стек и ограничения
+
+- Без backend: форма заявки формирует сообщение в WhatsApp / e-mail.
+- Без внешних API, БД, платежей и сторонних рантайм-ассетов.
+- 3D — процедурные модели; реальные GLB подключаются опционально.
+- `prefers-reduced-motion` и QA-режим отключают анимации.
